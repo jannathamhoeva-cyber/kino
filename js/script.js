@@ -270,4 +270,114 @@ function toggleEpisodesInput() {}
         document.getElementById('single-url-box').classList.add('hidden');
         document.getElementById('series-urls-box').classList.remove('hidden');
     } else {
+        document.getElementById('single-url-box').classList.remove('hidden');
+        document.getElementById('series-urls-box').classList.add('hidden');
     }
+
+
+function addNewContent(event) {
+    event.preventDefault();
+    const title = document.getElementById('new-title').value.trim();
+    const meta = document.getElementById('new-meta').value.trim();
+    const poster = document.getElementById('new-poster').value.trim();
+    const type = document.querySelector('input[name="content-type"]:checked').value;
+
+    let newItem = { id: Date.now(), title, meta, poster, type };
+
+    if (type === 'series') {
+        const rawUrls = document.getElementById('new-episodes-urls').value.trim();
+        const episodes = rawUrls.split('\n').map(u => u.trim()).filter(u => u !== '');
+        if (episodes.length === 0) {
+            alert('Добавьте хотя бы одну ссылку на серию!');
+            return;
+        }
+        newItem.episodes = episodes;
+    } else {
+        const videoUrl = document.getElementById('new-video-url').value.trim();
+        if (!videoUrl) {
+            alert('Вставьте ссылку на видео!');
+            return;
+        }
+        newItem.videoUrl = videoUrl;
+    }
+
+    catalog.unshift(newItem);
+    localStorage.setItem('kino_catalog', JSON.stringify(catalog));
+    renderCatalog();
+    toggleAddModal(false);
+    event.target.reset();
+    toggleEpisodesInput();
+}
+
+function loadVideoFromFile(event) {
+    const file = event.target.files[0];
+    if (file) {
+        const fileURL = URL.createObjectURL(file);
+        movieTitle.textContent = file.name;
+        movieMeta.innerHTML = `Локальный файл • Комната <strong>#${roomCode}</strong>`;
+        episodesBar.classList.add('hidden');
+        catalogScreen.classList.add('hidden');
+        cinemaScreen.classList.remove('hidden');
+        playSource(fileURL, true);
+    }
+}
+
+    function copyInviteLink() {
+    const inviteUrl = window.location.href;
+    navigator.clipboard.writeText(inviteUrl).then(() => {
+        alert(`Ссылка на комнату #${roomCode} скопирована! Отправьте её другу в мессенджер.`);
+    });
+}
+
+// Отправка сообщения в Firebase
+function sendMessage(event) {
+    event.preventDefault();
+    const text = chatInput.value.trim();
+    if (!text) return;
+
+    messagesRef.push({
+        type: 'chat',
+        senderId: myClientId,
+        author: username || 'Гость',
+        text: text,
+        timestamp: Date.now()
+    });
+
+    chatInput.value = '';
+}
+
+function sendSystemToCloud(text) {
+    messagesRef.push({
+        type: 'system',
+        text: text,
+        timestamp: Date.now()
+    });
+}
+
+// Получение сообщений из Firebase в реальном времени
+messagesRef.limitToLast(50).on('child_added', (snapshot) => {
+    const msg = snapshot.val();
+    if (!msg) return;
+
+    const msgDiv = document.createElement('div');
+    if (msg.type === 'system') {
+        msgDiv.className = 'message system';
+        msgDiv.textContent = msg.text;
+    } else {
+        const isMe = msg.senderId === myClientId;
+        msgDiv.className = 'message ' + (isMe ? 'me' : 'friend');
+        msgDiv.innerHTML = `<span class="author">${escapeHtml(msg.author)}:</span><p>${escapeHtml(msg.text)}</p>`;
+    }
+
+    chatMessages.appendChild(msgDiv);
+    chatMessages.scrollTop = chatMessages.scrollHeight;
+});
+
+function escapeHtml(text) {
+    if (!text) return '';
+    const div = document.createElement('div');
+    div.textContent = text;
+    return div.innerHTML;
+}
+
+renderCatalog();

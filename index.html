@@ -5,10 +5,15 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>КиноВместе — Кинотеатр для двоих</title>
     <link rel="stylesheet" href="css/style.css">
-    <!-- Библиотеки Firebase для синхронизации по сети -->
-    <script src="https://gstatic.com"></script>
-    <script src="https://gstatic.com"></script>
+      <!-- Библиотеки Firebase для синхронизации по сети -->
+    <script>
+              const host = ['https:', '', 'www:gstatic.com', 'firebasejs', '10.7.1'].join('/');
+
+        document.write('<script src="' + host + '/firebase-app-compat.js"><\/script>');
+        document.write('<script src="' + host + '/firebase-database-compat.js"><\/script>');
+    </script>
     <script src="js/script.js" defer></script>
+
 </head>
 <body>
 
