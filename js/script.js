@@ -18,23 +18,9 @@ const defaultCatalog = [
         poster: "https://wikimedia.org",
         type: "movie",
         videoUrl: "https://googleapis.com"
-    },
-    {
-        id: 3,
-        title: "Tears of Steel",
-        meta: "Фантастика, боевик • Фильм",
-        poster: "https://wikimedia.org",
-        type: "movie",
-        videoUrl: "https://googleapis.com"
     }
 ];
 
-{
-        videoUrl: "https://googleapis.com"
-    }
-
-
-// Загружаем сохранённые фильмы пользователя из памяти браузера
 let catalog = JSON.parse(localStorage.getItem('kino_catalog')) || defaultCatalog;
 let username = localStorage.getItem('kino_username') || '';
 
@@ -45,6 +31,7 @@ const moviesGrid = document.getElementById('movies-grid');
 const catalogScreen = document.getElementById('catalog-screen');
 const cinemaScreen = document.getElementById('cinema-screen');
 const videoPlayer = document.getElementById('main-player');
+const embedPlayer = document.getElementById('embed-player');
 const episodesBar = document.getElementById('episodes-bar');
 const episodesList = document.getElementById('episodes-list');
 const movieTitle = document.getElementById('movie-title');
@@ -52,17 +39,14 @@ const movieMeta = document.getElementById('movie-meta');
 const chatMessages = document.getElementById('chat-messages');
 const chatInput = document.getElementById('chat-input');
 
-// Номер комнаты
 const roomNumber = '#' + Math.floor(1000 + Math.random() * 9000);
 document.getElementById('room-id').textContent = roomNumber;
 
-// Проверка профиля при загрузке
 if (username) {
     currentUsernameSpan.textContent = username;
     profileModal.classList.add('hidden');
 }
 
-// Сохранение имени профиля
 function saveProfile(event) {
     event.preventDefault();
     const inputVal = document.getElementById('username-input').value.trim();
@@ -73,13 +57,58 @@ function saveProfile(event) {
     profileModal.classList.add('hidden');
 }
 
-// Изменить имя позже
 function editProfile() {
     document.getElementById('username-input').value = username;
     profileModal.classList.remove('hidden');
 }
 
-// Отрисовка каталога фильмов и сериалов
+// Умное преобразование ссылок (VK Видео, Rutube, YouTube -> встраиваемый плеер)
+function getEmbedUrl(url) {
+    // 1. VK Видео (например: https://vk.com или https://vkvideo.ru)
+    const vkMatch = url.match(/video(-?\d+)_(\d+)/);
+    if (vkMatch) {
+        return `https://vk.com{vkMatch[1]}&id=${vkMatch[2]}&hd=2`;
+    }
+
+    // 2. Rutube (например: https://rutube.ru)
+    const rutubeMatch = url.match(/rutube\.ru\/video\/([a-zA-Z0-9]+)/);
+    if (rutubeMatch) {
+        return `https://rutube.ru{rutubeMatch[1]}`;
+    }
+
+    // 3. YouTube (например: https://youtube.com или https://youtu.be)
+    const ytMatch = url.match(/(?:youtube\.com\/watch\?v=|youtu\.be\/|youtube\.com\/embed\/)([a-zA-Z0-9_-]{11})/);
+    if (ytMatch) {
+        return `https://youtube.com{ytMatch[1]}`;
+    }
+
+    // Если это уже готовая embed-ссылка или прямой .mp4 файл
+    return null;
+}
+
+// Запуск видео (выбирает нужный плеер автоматически)
+function playSource(url, autoPlay = false) {
+    const embedUrl = getEmbedUrl(url);
+    
+    if (embedUrl || url.includes('video_ext.php') || url.includes('/embed/')) {
+        // Включаем iframe-плеер (VK / Rutube / YouTube)
+        videoPlayer.pause();
+        videoPlayer.src = '';
+        videoPlayer.classList.add('hidden');
+        
+        embedPlayer.src = embedUrl || url;
+        embedPlayer.classList.remove('hidden');
+    } else {
+        // Включаем обычный HTML5-плеер (.mp4 или файл с ПК)
+        embedPlayer.src = '';
+        embedPlayer.classList.add('hidden');
+        
+        videoPlayer.src = url;
+        videoPlayer.classList.remove('hidden');
+        if (autoPlay) videoPlayer.play();
+    }
+}
+
 function renderCatalog() {
     moviesGrid.innerHTML = '';
     catalog.forEach(item => {
@@ -101,7 +130,6 @@ function renderCatalog() {
     });
 }
 
-// Открыть фильм или сериал в кинозале
 function openContent(item) {
     movieTitle.textContent = item.title;
     movieMeta.innerHTML = `${escapeHtml(item.meta)} • Комната <strong>${roomNumber}</strong>`;
@@ -120,30 +148,28 @@ function openContent(item) {
             btn.onclick = () => {
                 document.querySelectorAll('.ep-btn').forEach(b => b.classList.remove('active'));
                 btn.classList.add('active');
-                videoPlayer.src = epUrl;
-                videoPlayer.play();
+                playSource(epUrl, true);
                 addSystemMessage(`${username || 'Вы'} включили ${index + 1} серию`);
             };
             episodesList.appendChild(btn);
         });
 
-        videoPlayer.src = item.episodes[0];
+        playSource(item.episodes[0], false);
         addSystemMessage(`Запущен сериал «${item.title}» (1 серия)`);
     } else {
         episodesBar.classList.add('hidden');
-        videoPlayer.src = item.videoUrl;
+        playSource(item.videoUrl, false);
         addSystemMessage(`Запущен фильм «${item.title}»`);
     }
 }
 
-// Вернуться в каталог
 function showCatalog() {
     videoPlayer.pause();
+    embedPlayer.src = '';
     cinemaScreen.classList.add('hidden');
     catalogScreen.classList.remove('hidden');
 }
 
-// Окно добавления нового фильма/сериала
 function toggleAddModal(show) {
     if (show) addMovieModal.classList.remove('hidden');
     else addMovieModal.classList.add('hidden');
@@ -160,7 +186,6 @@ function toggleEpisodesInput() {
     }
 }
 
-// Добавить свой фильм или сериал в каталог
 function addNewContent(event) {
     event.preventDefault();
     const title = document.getElementById('new-title').value.trim();
@@ -201,7 +226,6 @@ function addNewContent(event) {
     toggleEpisodesInput();
 }
 
-// Загрузка локального файла с устройства
 function loadVideoFromFile(event) {
     const file = event.target.files[0];
     if (file) {
@@ -215,7 +239,6 @@ function loadVideoFromFile(event) {
     }
 }
 
-// Копировать ссылку приглашения
 function copyInviteLink() {
     const inviteUrl = window.location.href.split('?')[0] + '?room=' + roomNumber.replace('#', '');
     navigator.clipboard.writeText(inviteUrl).then(() => {
@@ -223,7 +246,6 @@ function copyInviteLink() {
     });
 }
 
-// Отправка сообщения в чат с именем профиля
 function sendMessage(event) {
     event.preventDefault();
     const text = chatInput.value.trim();
@@ -249,8 +271,4 @@ function addSystemMessage(text) {
 function escapeHtml(text) {
     const div = document.createElement('div');
     div.textContent = text;
-    return div.innerHTML;
 }
-
-// Запуск отрисовки каталога при открытии
-renderCatalog();

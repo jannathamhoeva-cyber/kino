@@ -88,13 +88,13 @@
     <!-- ЭКРАН 2: Кинозал (Плеер + Серии + Чат) -->
     <main id="cinema-screen" class="cinema-container hidden">
         
-        <!-- Левая часть: Видеоплеер и выбор серий -->
-        <section class="player-section">
-            <div class="video-wrapper">
+                    <div class="video-wrapper">
                 <video id="main-player" controls playsinline>
                     Ваш браузер не поддерживает воспроизведение видео.
                 </video>
+                <iframe id="embed-player" class="hidden" allowfullscreen allow="autoplay; encrypted-media; fullscreen; picture-in-picture"></iframe>
             </div>
+
 
             <!-- Панель выбора серий (появляется только у сериалов) -->
             <div id="episodes-bar" class="episodes-bar hidden">
