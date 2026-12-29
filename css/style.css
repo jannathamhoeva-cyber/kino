@@ -1,0 +1,319 @@
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background-color: #0f1014;
+    color: #ffffff;
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+}
+
+.hidden {
+    display: none !important;
+}
+
+/* Шапка */
+.navbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 15px 30px;
+    background-color: #181a20;
+    border-bottom: 1px solid #2a2d37;
+}
+
+.logo {
+    font-size: 22px;
+    font-weight: bold;
+    color: #e50914;
+    cursor: pointer;
+}
+
+.room-info {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    font-size: 14px;
+    color: #b3b3b3;
+}
+
+.catalog-btn, .invite-btn {
+    border: none;
+    padding: 8px 16px;
+    border-radius: 6px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+.catalog-btn {
+    background-color: #262932;
+    color: white;
+}
+
+.catalog-btn:hover {
+    background-color: #353945;
+}
+
+.invite-btn {
+    background-color: #e50914;
+    color: white;
+}
+
+.invite-btn:hover {
+    background-color: #b20710;
+}
+
+/* ЭКРАН 1: Каталог */
+.catalog-screen {
+    padding: 30px;
+    max-width: 1200px;
+    width: 100%;
+    margin: 0 auto;
+    overflow-y: auto;
+}
+
+.catalog-header {
+    margin-bottom: 30px;
+}
+
+.catalog-header h2 {
+    margin-bottom: 15px;
+    font-size: 24px;
+}
+
+.custom-video-controls {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+.custom-video-controls input[type="text"] {
+    flex: 1;
+    min-width: 250px;
+    padding: 10px 15px;
+    border-radius: 6px;
+    border: 1px solid #2a2d37;
+    background-color: #181a20;
+    color: white;
+    outline: none;
+}
+
+.custom-video-controls button, .file-upload-btn {
+    background-color: #262932;
+    color: white;
+    border: 1px solid #3a3f4d;
+    padding: 10px 18px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 14px;
+    font-weight: bold;
+    transition: 0.2s;
+}
+
+.custom-video-controls button:hover, .file-upload-btn:hover {
+    background-color: #e50914;
+    border-color: #e50914;
+}
+
+.movies-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: 20px;
+}
+
+.movie-card {
+    background-color: #181a20;
+    border-radius: 10px;
+    overflow: hidden;
+    cursor: pointer;
+    transition: transform 0.2s, box-shadow 0.2s;
+    border: 1px solid #2a2d37;
+}
+
+.movie-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 10px 20px rgba(229, 9, 20, 0.2);
+    border-color: #e50914;
+}
+
+.poster {
+    height: 300px;
+    background-size: cover;
+    background-position: center;
+    background-color: #262932;
+}
+
+.card-info {
+    padding: 15px;
+}
+
+.card-info h3 {
+    font-size: 16px;
+    margin-bottom: 5px;
+}
+
+.card-info p {
+    font-size: 13px;
+    color: #8c8c8c;
+}
+
+/* ЭКРАН 2: Кинозал */
+.cinema-container {
+    display: flex;
+    flex: 1;
+    overflow: hidden;
+}
+
+.player-section {
+    flex: 3;
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    overflow-y: auto;
+}
+
+.video-wrapper {
+    width: 100%;
+    background: #000;
+    border-radius: 10px;
+    overflow: hidden;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.6);
+}
+
+video {
+    width: 100%;
+    max-height: 70vh;
+    display: block;
+}
+
+.movie-details {
+    margin-top: 15px;
+}
+
+.movie-details h1 {
+    font-size: 24px;
+    margin-bottom: 5px;
+}
+
+.movie-details p {
+    color: #8c8c8c;
+    font-size: 14px;
+}
+
+/* Блок чата */
+.chat-section {
+    flex: 1;
+    min-width: 300px;
+    max-width: 380px;
+    background-color: #181a20;
+    border-left: 1px solid #2a2d37;
+    display: flex;
+    flex-direction: column;
+}
+
+.chat-header {
+    padding: 15px;
+    border-bottom: 1px solid #2a2d37;
+    font-size: 16px;
+}
+
+.chat-messages {
+    flex: 1;
+    padding: 15px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.message {
+    padding: 10px 14px;
+    border-radius: 8px;
+    font-size: 14px;
+    max-width: 85%;
+    line-height: 1.4;
+    word-wrap: break-word;
+}
+
+.message .author {
+    font-size: 12px;
+    font-weight: bold;
+    display: block;
+    margin-bottom: 3px;
+}
+
+.message.system {
+    align-self: center;
+    background: transparent;
+    color: #8c8c8c;
+    font-size: 12px;
+    text-align: center;
+}
+
+.message.friend {
+    background-color: #262932;
+    align-self: flex-start;
+}
+
+.message.friend .author {
+    color: #4ea8de;
+}
+
+.message.me {
+    background-color: #3b181c;
+    border: 1px solid #e50914;
+    align-self: flex-end;
+}
+
+.message.me .author {
+    color: #ff6b6b;
+}
+
+.chat-input-area {
+    display: flex;
+    padding: 12px;
+    border-top: 1px solid #2a2d37;
+    gap: 8px;
+}
+
+.chat-input-area input {
+    flex: 1;
+    padding: 10px 12px;
+    border-radius: 6px;
+    border: 1px solid #2a2d37;
+    background-color: #0f1014;
+    color: white;
+    outline: none;
+}
+
+.chat-input-area input:focus {
+    border-color: #e50914;
+}
+
+.chat-input-area button {
+    background-color: #e50914;
+    color: white;
+    border: none;
+    padding: 0 16px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 16px;
+}
+
+@media (max-width: 768px) {
+    .cinema-container {
+        flex-direction: column;
+    }
+    .chat-section {
+        max-width: 100%;
+        height: 45vh;
+        border-left: none;
+        border-top: 1px solid #2a2d37;
+    }
+}
