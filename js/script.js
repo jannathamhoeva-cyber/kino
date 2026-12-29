@@ -64,25 +64,24 @@ function editProfile() {
 
 // Умное преобразование ссылок (VK Видео, Rutube, YouTube -> встраиваемый плеер)
 function getEmbedUrl(url) {
-    // 1. VK Видео (например: https://vk.com или https://vkvideo.ru)
+    // 1. VK Видео
     const vkMatch = url.match(/video(-?\d+)_(\d+)/);
     if (vkMatch) {
-        return `https://vk.com{vkMatch[1]}&id=${vkMatch[2]}&hd=2`;
+        return 'https://vk.com' + '/video_ext.php?oid=' + vkMatch[1] + '&id=' + vkMatch[2] + '&hd=2';
     }
 
-    // 2. Rutube (например: https://rutube.ru)
+    // 2. Rutube
     const rutubeMatch = url.match(/rutube\.ru\/video\/([a-zA-Z0-9]+)/);
     if (rutubeMatch) {
-        return `https://rutube.ru{rutubeMatch[1]}`;
+        return 'https://rutube.ru' + '/play/embed/' + rutubeMatch[1];
     }
 
-    // 3. YouTube (например: https://youtube.com или https://youtu.be)
+    // 3. YouTube
     const ytMatch = url.match(/(?:youtube\.com\/watch\?v=|youtu\.be\/|youtube\.com\/embed\/)([a-zA-Z0-9_-]{11})/);
     if (ytMatch) {
-        return `https://youtube.com{ytMatch[1]}`;
+        return 'https://youtube.com' + '/embed/' + ytMatch[1];
     }
 
-    // Если это уже готовая embed-ссылка или прямой .mp4 файл
     return null;
 }
 
