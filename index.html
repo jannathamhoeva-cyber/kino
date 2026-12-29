@@ -3,94 +3,119 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>КиноВместе — Смотрим фильмы с друзьями</title>
+    <title>КиноВместе — Кинотеатр для двоих</title>
     <link rel="stylesheet" href="css/style.css">
     <script src="js/script.js" defer></script>
 </head>
 <body>
 
+    <!-- Модальное окно: Ввод имени (Профиль) -->
+    <div id="profile-modal" class="modal-overlay">
+        <div class="modal-box">
+            <h2>👋 Добро пожаловать в КиноВместе</h2>
+            <p>Как вас подписать в чате комнаты?</p>
+            <form onsubmit="saveProfile(event)">
+                <input type="text" id="username-input" placeholder="Введите ваше имя..." maxlength="20" required>
+                <button type="submit" class="primary-btn">Войти в кинозал</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Модальное окно: Добавление своего фильма или сериала -->
+    <div id="add-movie-modal" class="modal-overlay hidden">
+        <div class="modal-box">
+            <div class="modal-header">
+                <h2>🎬 Добавить фильм или сериал</h2>
+                <button type="button" class="close-btn" onclick="toggleAddModal(false)">✕</button>
+            </div>
+            <form onsubmit="addNewContent(event)" class="add-form">
+                <input type="text" id="new-title" placeholder="Название (например: Моя любовь)" required>
+                <input type="text" id="new-meta" placeholder="Жанр и год (например: Драма • 2026)" required>
+                <input type="url" id="new-poster" placeholder="Ссылка на картинку-постер (необязательно)">
+                
+                <div class="type-switch">
+                    <label><input type="radio" name="content-type" value="movie" checked onchange="toggleEpisodesInput()"> Фильм (1 видео)</label>
+                    <label><input type="radio" name="content-type" value="series" onchange="toggleEpisodesInput()"> Сериал (несколько серий)</label>
+                </div>
+
+                <!-- Поле для одного фильма -->
+                <div id="single-url-box">
+                    <input type="url" id="new-video-url" placeholder="Прямая ссылка на видео (.mp4)">
+                </div>
+
+                <!-- Поле для серий сериала -->
+                <div id="series-urls-box" class="hidden">
+                    <textarea id="new-episodes-urls" rows="4" placeholder="Вставьте ссылки на серии (каждая серия с новой строки):&#10;https://.../seria1.mp4&#10;https://.../seria2.mp4"></textarea>
+                </div>
+
+                <button type="submit" class="primary-btn">Добавить в каталог</button>
+            </form>
+        </div>
+    </div>
+
     <!-- Шапка сайта -->
     <header class="navbar">
-        <div class="logo" onclick="showCatalog()" title="Вернуться в каталог">🍿 КиноВместе</div>
+        <div class="logo" onclick="showCatalog()" title="На главную">🍿 КиноВместе</div>
         <div class="room-info">
-            <button type="button" class="catalog-btn" onclick="showCatalog()">🎬 Каталог</button>
-            <span>Комната: <strong id="room-id">#7492</strong></span>
-            <button type="button" class="invite-btn" onclick="copyInviteLink()">🔗 Пригласить друга</button>
+            <button type="button" class="nav-btn" onclick="showCatalog()">🎬 Каталог</button>
+            <button type="button" class="nav-btn accent-outline" onclick="toggleAddModal(true)">+ Добавить</button>
+            <div class="user-badge" onclick="editProfile()" title="Нажмите, чтобы изменить имя">
+                👤 <span id="current-username">Гость</span>
+            </div>
+            <button type="button" class="invite-btn" onclick="copyInviteLink()">🔗 Пригласить</button>
         </div>
     </header>
 
-    <!-- ЭКРАН 1: Каталог фильмов и загрузка своего видео -->
+    <!-- ЭКРАН 1: Каталог фильмов и сериалов -->
     <section id="catalog-screen" class="catalog-screen">
         <div class="catalog-header">
-            <h2>Выберите фильм или загрузите свой</h2>
+            <div>
+                <h2>Фильмы и сериалы</h2>
+                <p class="subtitle">Выберите из списка или загрузите свой файл с устройства</p>
+            </div>
             <div class="custom-video-controls">
-                <input type="text" id="video-url-input" placeholder="Вставьте прямую ссылку на .mp4 видео...">
-                <button type="button" onclick="loadVideoFromUrl()">Открыть по ссылке</button>
                 <label class="file-upload-btn">
-                    📁 Выбрать с компьютера
+                    📁 Открыть видео с устройства
                     <input type="file" id="video-file-input" accept="video/*" onchange="loadVideoFromFile(event)" hidden>
                 </label>
             </div>
         </div>
 
-        <div class="movies-grid">
-            <!-- Карточка 1 -->
-            <div class="movie-card" onclick="openRoom('Big Buck Bunny (Мультфильм)', 'Комедия, анимация • 2008', 'https://googleapis.com')">
-                <div class="poster" style="background-image: url('https://wikimedia.org');"></div>
-                <div class="card-info">
-                    <h3>Big Buck Bunny</h3>
-                    <p>Анимация • Тестовый плеер</p>
-                </div>
-            </div>
-
-            <!-- Карточка 2 -->
-            <div class="movie-card" onclick="openRoom('Sintel (Фэнтези)', 'Фэнтези, приключения • 2010', 'https://googleapis.com')">
-                <div class="poster" style="background-image: url('https://wikimedia.org');"></div>
-                <div class="card-info">
-                    <h3>Sintel</h3>
-                    <p>Фэнтези • Тестовый плеер</p>
-                </div>
-            </div>
-
-            <!-- Карточка 3 -->
-            <div class="movie-card" onclick="openRoom('Tears of Steel (Фантастика)', 'Фантастика, боевик • 2012', 'https://googleapis.com')">
-                <div class="poster" style="background-image: url('https://wikimedia.org');"></div>
-                <div class="card-info">
-                    <h3>Tears of Steel</h3>
-                    <p>Фантастика • Тестовый плеер</p>
-                </div>
-            </div>
-        </div>
+        <!-- Сетка карточек (заполняется автоматически через JS) -->
+        <div id="movies-grid" class="movies-grid"></div>
     </section>
 
-    <!-- ЭКРАН 2: Кинозал (Плеер + Чат) -->
+    <!-- ЭКРАН 2: Кинозал (Плеер + Серии + Чат) -->
     <main id="cinema-screen" class="cinema-container hidden">
         
-        <!-- Левая часть: Видеоплеер -->
+        <!-- Левая часть: Видеоплеер и выбор серий -->
         <section class="player-section">
             <div class="video-wrapper">
                 <video id="main-player" controls playsinline>
                     Ваш браузер не поддерживает воспроизведение видео.
                 </video>
             </div>
+
+            <!-- Панель выбора серий (появляется только у сериалов) -->
+            <div id="episodes-bar" class="episodes-bar hidden">
+                <span class="episodes-label">Серии:</span>
+                <div id="episodes-list" class="episodes-list"></div>
+            </div>
+
             <div class="movie-details">
-                <h1 id="movie-title">Название фильма</h1>
-                <p id="movie-meta">Жанр • Смотрят: Вы и Друг (в сети 🟢)</p>
+                <h1 id="movie-title">Название</h1>
+                <p id="movie-meta">Жанр • Комната <strong id="room-id">#7492</strong></p>
             </div>
         </section>
 
         <!-- Правая часть: Чат комнаты -->
         <aside class="chat-section">
             <div class="chat-header">
-                <h3>Чат комнаты</h3>
+                <h3>💬 Чат комнаты</h3>
             </div>
             
             <div class="chat-messages" id="chat-messages">
-                <div class="message system">Комната создана. Поделитесь ссылкой с другом!</div>
-                <div class="message friend">
-                    <span class="author">Друг:</span>
-                    <p>Привет! Я на месте, запускай 🍿</p>
-                </div>
+                <div class="message system">Комната готова. Пригласите друга по ссылке!</div>
             </div>
 
             <form class="chat-input-area" onsubmit="sendMessage(event)">
