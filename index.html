@@ -5,6 +5,9 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>КиноВместе — Кинотеатр для двоих</title>
     <link rel="stylesheet" href="css/style.css">
+    <!-- Библиотеки Firebase для синхронизации по сети -->
+    <script src="https://gstatic.com"></script>
+    <script src="https://gstatic.com"></script>
     <script src="js/script.js" defer></script>
 </head>
 <body>
@@ -29,8 +32,8 @@
                 <button type="button" class="close-btn" onclick="toggleAddModal(false)">✕</button>
             </div>
             <form onsubmit="addNewContent(event)" class="add-form">
-                <input type="text" id="new-title" placeholder="Название (например: Моя любовь)" required>
-                <input type="text" id="new-meta" placeholder="Жанр и год (например: Драма • 2026)" required>
+                <input type="text" id="new-title" placeholder="Название (например: Чудо в камере 7)" required>
+                <input type="text" id="new-meta" placeholder="Жанр и год (например: Драма • 2019)" required>
                 <input type="url" id="new-poster" placeholder="Ссылка на картинку-постер (необязательно)">
                 
                 <div class="type-switch">
@@ -40,12 +43,12 @@
 
                 <!-- Поле для одного фильма -->
                 <div id="single-url-box">
-                    <input type="url" id="new-video-url" placeholder="Прямая ссылка на видео (.mp4)">
+                    <input type="url" id="new-video-url" placeholder="Ссылка на видео (VK Видео, Rutube, YouTube или .mp4)">
                 </div>
 
                 <!-- Поле для серий сериала -->
                 <div id="series-urls-box" class="hidden">
-                    <textarea id="new-episodes-urls" rows="4" placeholder="Вставьте ссылки на серии (каждая серия с новой строки):&#10;https://.../seria1.mp4&#10;https://.../seria2.mp4"></textarea>
+                    <textarea id="new-episodes-urls" rows="4" placeholder="Вставьте ссылки на серии (каждая серия с новой строки):&#10;https://vk.com..."></textarea>
                 </div>
 
                 <button type="submit" class="primary-btn">Добавить в каталог</button>
@@ -62,7 +65,7 @@
             <div class="user-badge" onclick="editProfile()" title="Нажмите, чтобы изменить имя">
                 👤 <span id="current-username">Гость</span>
             </div>
-            <button type="button" class="invite-btn" onclick="copyInviteLink()">🔗 Пригласить</button>
+            <button type="button" class="invite-btn" onclick="copyInviteLink()">🔗 Пригласить друга</button>
         </div>
     </header>
 
@@ -81,22 +84,23 @@
             </div>
         </div>
 
-        <!-- Сетка карточек (заполняется автоматически через JS) -->
+        <!-- Сетка карточек -->
         <div id="movies-grid" class="movies-grid"></div>
     </section>
 
     <!-- ЭКРАН 2: Кинозал (Плеер + Серии + Чат) -->
     <main id="cinema-screen" class="cinema-container hidden">
         
-                    <div class="video-wrapper">
+        <!-- Левая часть: Видеоплеер и выбор серий -->
+        <section class="player-section">
+            <div class="video-wrapper">
                 <video id="main-player" controls playsinline>
                     Ваш браузер не поддерживает воспроизведение видео.
                 </video>
                 <iframe id="embed-player" class="hidden" allowfullscreen allow="autoplay; encrypted-media; fullscreen; picture-in-picture"></iframe>
             </div>
 
-
-            <!-- Панель выбора серий (появляется только у сериалов) -->
+            <!-- Панель выбора серий -->
             <div id="episodes-bar" class="episodes-bar hidden">
                 <span class="episodes-label">Серии:</span>
                 <div id="episodes-list" class="episodes-list"></div>
@@ -111,11 +115,11 @@
         <!-- Правая часть: Чат комнаты -->
         <aside class="chat-section">
             <div class="chat-header">
-                <h3>💬 Чат комнаты</h3>
+                <h3>💬 Чат комнаты <span id="chat-room-badge"></span></h3>
             </div>
             
             <div class="chat-messages" id="chat-messages">
-                <div class="message system">Комната готова. Пригласите друга по ссылке!</div>
+                <div class="message system">Комната готова. Отправьте ссылку другу!</div>
             </div>
 
             <form class="chat-input-area" onsubmit="sendMessage(event)">
