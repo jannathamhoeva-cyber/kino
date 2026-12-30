@@ -264,7 +264,7 @@ function toggleAddModal(show) {
     else addMovieModal.classList.add('hidden');
 }
 
-function toggleEpisodesInput() {}
+function toggleEpisodesInput() {
     const type = document.querySelector('input[name="content-type"]:checked').value;
     if (type === 'series') {
         document.getElementById('single-url-box').classList.add('hidden');
@@ -273,6 +273,8 @@ function toggleEpisodesInput() {}
         document.getElementById('single-url-box').classList.remove('hidden');
         document.getElementById('series-urls-box').classList.add('hidden');
     }
+}
+
 
 
 function addNewContent(event) {
